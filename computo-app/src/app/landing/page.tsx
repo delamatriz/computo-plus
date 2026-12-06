@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,6 +18,36 @@ import {
 } from "lucide-react";
 import { GuardarOrigen } from "@/components/landing/GuardarOrigen";
 import { DIAS_PRUEBA } from "@/lib/config-prueba";
+
+export const metadata: Metadata = {
+  title: "CÓMPUTO+ — Presupuestación de Obra Premium",
+  description:
+    "Del cómputo al presupuesto en minutos. La herramienta de presupuestación de obras diseñada para arquitectos y constructores uruguayos.",
+  openGraph: {
+    title: "CÓMPUTO+ — Presupuestación de Obra Premium",
+    description:
+      "Del cómputo al presupuesto en minutos. La herramienta de presupuestación de obras diseñada para arquitectos y constructores uruguayos.",
+    url: "https://computo.delamatriz.com/landing",
+    siteName: "CÓMPUTO+",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CÓMPUTO+ — Presupuestación de obra premium · Uruguay",
+      },
+    ],
+    type: "website",
+    locale: "es_UY",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CÓMPUTO+ — Presupuestación de Obra Premium",
+    description:
+      "Del cómputo al presupuesto en minutos. La herramienta de presupuestación de obras diseñada para arquitectos y constructores uruguayos.",
+    images: ["/og-image.png"],
+  },
+};
 
 // Landing pública (/landing; la raíz / es la portada con el login). Link de
 // campañas: /landing?o=instagram. Se muestra siempre, con o sin sesión. El
