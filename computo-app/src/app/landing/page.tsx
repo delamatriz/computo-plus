@@ -21,12 +21,10 @@ import { DIAS_PRUEBA } from "@/lib/config-prueba";
 
 export const metadata: Metadata = {
   title: "CÓMPUTO+ — Presupuestación de Obra Premium",
-  description:
-    "Del cómputo al presupuesto en minutos. La herramienta de presupuestación de obras diseñada para arquitectos y constructores uruguayos.",
+  description: "Presupuestación de obras para arquitectos uruguayos. Rubros, APU y leyes sociales. Del cómputo al presupuesto en minutos.",
   openGraph: {
     title: "CÓMPUTO+ — Presupuestación de Obra Premium",
-    description:
-      "Del cómputo al presupuesto en minutos. La herramienta de presupuestación de obras diseñada para arquitectos y constructores uruguayos.",
+    description: "Presupuestación de obras para arquitectos uruguayos. Rubros, APU y leyes sociales. Del cómputo al presupuesto en minutos.",
     url: "https://computo.delamatriz.com/landing",
     siteName: "CÓMPUTO+",
     images: [
@@ -43,8 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CÓMPUTO+ — Presupuestación de Obra Premium",
-    description:
-      "Del cómputo al presupuesto en minutos. La herramienta de presupuestación de obras diseñada para arquitectos y constructores uruguayos.",
+    description: "Presupuestación de obras para arquitectos uruguayos. Rubros, APU y leyes sociales. Del cómputo al presupuesto en minutos.",
     images: ["/og-image.png"],
   },
 };
