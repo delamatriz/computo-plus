@@ -15,14 +15,14 @@ const BASE_URL = "https://computo.delamatriz.com";
 
 export const metadata: Metadata = {
   title: "CÓMPUTO+ — Presupuestación de Obra Premium",
-  description: "Del cómputo al presupuesto en minutos.",
+  description: "La herramienta de presupuestación de obras para arquitectos y constructores uruguayos. Capítulos, rubros, APU y leyes sociales en un solo lugar.",
   metadataBase: new URL(BASE_URL),
   icons: {
     icon: "/favicon.ico",
   },
   openGraph: {
     title: "CÓMPUTO+",
-    description: "Del cómputo al presupuesto en minutos.",
+    description: "La herramienta de presupuestación de obras para arquitectos y constructores uruguayos. Capítulos, rubros, APU y leyes sociales en un solo lugar.",
     url: BASE_URL,
     siteName: "CÓMPUTO+",
     images: [
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CÓMPUTO+",
-    description: "Del cómputo al presupuesto en minutos.",
+    description: "La herramienta de presupuestación de obras para arquitectos y constructores uruguayos. Capítulos, rubros, APU y leyes sociales en un solo lugar.",
     images: ["/og-image.png"],
   },
 };
