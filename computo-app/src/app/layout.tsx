@@ -11,11 +11,36 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
+const BASE_URL = "https://computo.delamatriz.com";
+
 export const metadata: Metadata = {
   title: "CÓMPUTO+ — Presupuestación de Obra Premium",
-  description: "Sistema profesional de presupuestación de obras de construcción para Uruguay",
+  description: "Del cómputo al presupuesto en minutos.",
+  metadataBase: new URL(BASE_URL),
   icons: {
     icon: "/favicon.ico",
+  },
+  openGraph: {
+    title: "CÓMPUTO+",
+    description: "Del cómputo al presupuesto en minutos.",
+    url: BASE_URL,
+    siteName: "CÓMPUTO+",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CÓMPUTO+ — Presupuestación de obra premium · Uruguay",
+      },
+    ],
+    type: "website",
+    locale: "es_UY",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CÓMPUTO+",
+    description: "Del cómputo al presupuesto en minutos.",
+    images: ["/og-image.png"],
   },
 };
 
