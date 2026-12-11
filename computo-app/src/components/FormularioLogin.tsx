@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
 import { whatsappContacto } from "@/lib/config-prueba";
+import { BotonGoogle, SeparadorO } from "@/components/BotonGoogle";
 
 // Errores con código que tira authorize() en lib/auth.ts.
 const MENSAJES_ERROR: Record<string, string> = {
   EMPRESA_DESACTIVADA: "Tu cuenta está desactivada. Escribinos para reactivarla.",
   EMAIL_NO_VERIFICADO: "Tenés que verificar tu email antes de entrar.",
   // lib/limiteLogin.ts: 5 intentos fallidos por email (20 por conexión) en 15 minutos.
+  ENTRA_CON_GOOGLE: "Esta cuenta se creó con Google. Entrá con el botón \"Continuar con Google\".",
   DEMASIADOS_INTENTOS: "Demasiados intentos fallidos. Esperá 15 minutos y probá de nuevo.",
 };
 
@@ -48,6 +50,9 @@ export function FormularioLogin({ destino }: { destino: string }) {
   }
 
   return (
+    <div className="space-y-4">
+    <BotonGoogle destino={destino} />
+    <SeparadorO />
     <form onSubmit={entrar} className="space-y-4" noValidate>
       <div>
         <label htmlFor="login-email" className="block text-xs font-semibold text-[#1A3A5C] mb-1.5">
@@ -103,5 +108,6 @@ export function FormularioLogin({ destino }: { destino: string }) {
         {enviando ? "Entrando…" : "Entrar"}
       </button>
     </form>
+    </div>
   );
 }

@@ -6,12 +6,18 @@
 // Segundo provider, "registro" (registro público, oct-2026): al terminar
 // /bienvenida el navegador ya no tiene la contraseña, así que entra con el
 // token de ingreso de un solo uso que devuelve POST /api/registro/completar.
+//
+// Tercer provider, Google (dic-2026), solo si GOOGLE_CLIENT_ID y
+// GOOGLE_CLIENT_SECRET están cargados: alta o ingreso por email verificado
+// (lib/google.ts). Es una opción más, no reemplaza al email y contraseña.
 
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { estadoAccesoUsuario } from "@/lib/acceso";
+import { entraConGoogle, usuarioDeGoogle } from "@/lib/google";
 import { hashear } from "@/lib/registro";
 import { esRol, type Rol } from "@/lib/roles";
 import { ipDeHeaders, loginBloqueado, registrarLoginCorrecto, registrarLoginFallido } from "@/lib/limiteLogin";
@@ -63,6 +69,19 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   providers: [
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            // Alta o búsqueda del usuario; lo que devuelve llega al callback jwt.
+            async profile(perfil) {
+              const user = await usuarioDeGoogle(perfil);
+              return usuarioDeSesion(user);
+            },
+          }),
+        ]
+      : []),
     CredentialsProvider({
       name: "Email y contraseña",
       credentials: {
@@ -80,6 +99,8 @@ export const authOptions: NextAuthOptions = {
         if (loginBloqueado(email, ip)) throw new Error("DEMASIADOS_INTENTOS");
 
         const user = await db.user.findUnique({ where: { email } });
+        // Cuenta creada con Google: no tiene contraseña, que entre con Google.
+        if (user && entraConGoogle(user.passwordHash)) throw new Error("ENTRA_CON_GOOGLE");
         const ok = user ? await bcrypt.compare(password, user.passwordHash) : false;
         if (!user || !ok) {
           registrarLoginFallido(email, ip);
@@ -113,6 +134,17 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    async signIn({ user, account }) {
+      // Las credenciales ya validan el acceso en authorize(); con Google se
+      // valida acá y el error vuelve a /login?error=<código>.
+      if (account?.provider !== "google") return true;
+      try {
+        await exigirAcceso(user.id);
+        return true;
+      } catch (err) {
+        return `/login?error=${encodeURIComponent((err as Error).message)}`;
+      }
+    },
     async jwt({ token, user }) {
       // `user` solo viene en el login; después el token ya tiene los datos.
       if (user) {

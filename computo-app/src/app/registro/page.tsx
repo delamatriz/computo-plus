@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { DIAS_PRUEBA, PASSWORD_LARGO_MINIMO } from "@/lib/config-prueba";
+import { BotonGoogle, SeparadorO } from "@/components/BotonGoogle";
 import { MarcoRegistro, MensajeError, claseBotonPrimario, claseInput } from "@/components/registro/MarcoRegistro";
 
 // Paso 1 del registro público: email + contraseña. Al enviar llega un código
@@ -62,6 +63,10 @@ export default function RegistroPage() {
         </>
       }
     >
+      <div className="mb-4 space-y-4">
+        <BotonGoogle destino="/inicio" texto="Registrarme con Google" />
+        <SeparadorO />
+      </div>
       <form onSubmit={registrar} className="space-y-4" noValidate>
         <div>
           <label htmlFor="registro-email" className="block text-xs font-semibold text-[#1A3A5C] mb-1.5">

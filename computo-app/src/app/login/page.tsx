@@ -25,12 +25,24 @@ function destinoSeguro(callbackUrl: string | null): string {
 
 function FormularioConDestino() {
   const searchParams = useSearchParams();
+  // NextAuth devuelve acá los errores del ingreso con Google (?error=<código>).
+  const codigo = searchParams.get("error");
+  const errorGoogle = !codigo
+    ? null
+    : codigo === "EMPRESA_DESACTIVADA"
+      ? "Tu cuenta está desactivada. Escribinos para reactivarla."
+      : "No pudimos entrar con Google. Probá de nuevo o entrá con tu email y contraseña.";
   return (
     <>
       {/* ?aviso=pago: viene de /planes/confirmacion después de pagar (el estado real llega por webhook). */}
       {searchParams.get("aviso") === "pago" && (
         <p role="status" className="mb-5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm leading-snug text-blue-800">
           Tu pago está siendo procesado. En unos minutos tu cuenta estará activa.
+        </p>
+      )}
+      {errorGoogle && (
+        <p role="alert" className="mb-5 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">
+          {errorGoogle}
         </p>
       )}
       <FormularioLogin destino={destinoSeguro(searchParams.get("callbackUrl"))} />
