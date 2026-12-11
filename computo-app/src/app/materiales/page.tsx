@@ -235,18 +235,23 @@ function MaterialesPageInner() {
   }, [cargar]);
 
   const [listaMTOP, setListaMTOP] = useState<ListaMTOPVigente | null>(null);
-  useEffect(() => {
-    let cancelado = false;
-    fetch("/api/precios-mtop/lista-vigente")
+  // Se vuelve a consultar al terminar una importación (onImportado), para que la tarjeta de la
+  // lista oficial muestre el número nuevo sin recargar la página.
+  const cargarListaVigente = useCallback((estaCancelado: () => boolean = () => false) => {
+    fetch("/api/precios-mtop/lista-vigente", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!cancelado) setListaMTOP(data?.lista ?? null);
+        if (!estaCancelado()) setListaMTOP(data?.lista ?? null);
       })
       .catch(() => {});
+  }, []);
+  useEffect(() => {
+    let cancelado = false;
+    cargarListaVigente(() => cancelado);
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [cargarListaVigente]);
 
   const proveedoresExistentes = useMemo(() => {
     const set = new Set<string>();
@@ -755,6 +760,7 @@ function MaterialesPageInner() {
           onClose={() => setModalImportarAbierto(false)}
           onImportado={() => {
             cargar();
+            cargarListaVigente();
             setVersionListas((v) => v + 1);
           }}
         />
