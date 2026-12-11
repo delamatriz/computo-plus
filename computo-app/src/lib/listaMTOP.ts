@@ -8,6 +8,8 @@
 //   col 1: n.º de orden · col 2: vacía · col 3: código MTOP (4001, SA001…)
 //   col 4: descripción · col 5: unidad con presentación ("1 l", "100 Kg", "1 m²")
 //   col 6: precio con IVA (0 = sin precio) · col 7: observación ("IVA Exonerado")
+// En las listas 607-609 la pestaña NUEVOS MATERIALES viene corrida una columna a la
+// izquierda (sin n.º de orden): ver corrimientoColumnas.
 // El número y el mes de la lista vienen en un encabezado tipo "N° 606 - Junio 2026".
 
 import { mejorCoincidencia, type CandidatoImportacion, type CoincidenciaImportacion } from "@/lib/similitudDescripcion";
@@ -103,18 +105,35 @@ function aNumeroFlexible(valor: unknown): number | null {
 }
 
 /**
+ * Cuántas columnas está corrida la tabla de una hoja respecto de la hoja principal
+ * (donde "DESCRIPCIÓN" es la 4.ª columna). La pestaña NUEVOS MATERIALES de las listas
+ * 607 a 609 viene sin la columna del n.º de orden: el código (SA001…) queda una
+ * columna antes (y la hoja entera puede arrancar en B, según cómo la lea el parser).
+ * Se detecta con el encabezado "DESCRIPCIÓN" en las primeras filas; sin encabezado
+ * (hojas de Unidad Reajustable, Dólar…) no hay corrimiento y esas hojas siguen sin dar filas.
+ */
+function corrimientoColumnas(filas: unknown[][]): number {
+  for (const r of filas.slice(0, 15)) {
+    const i = r.findIndex((c) => sinTildes(String(c ?? "")).toUpperCase().replace(/[^A-Z]/g, "") === "DESCRIPCION");
+    if (i >= 0) return COL_CODIGO + (i - COL_DESCRIPCION) >= 0 ? i - COL_DESCRIPCION : 0;
+  }
+  return 0;
+}
+
+/**
  * Filas de datos de una hoja de la lista oficial. Una fila cuenta si tiene código y
  * descripción y su precio es numérico (0 incluido: "sin precio", que después se marca
  * como no válida). Títulos, encabezados de columna y filas en blanco quedan afuera.
  */
 export function filasDeHojaMTOP(filas: unknown[][], hoja: string): FilaListaOficial[] {
   const out: FilaListaOficial[] = [];
+  const d = corrimientoColumnas(filas);
   filas.forEach((r, i) => {
-    const codigo = String(r[COL_CODIGO] ?? "").trim();
-    const descripcion = String(r[COL_DESCRIPCION] ?? "").trim();
-    const precio = aNumeroFlexible(r[COL_PRECIO]);
+    const codigo = String(r[COL_CODIGO + d] ?? "").trim();
+    const descripcion = String(r[COL_DESCRIPCION + d] ?? "").trim();
+    const precio = aNumeroFlexible(r[COL_PRECIO + d]);
     if (!codigo || !descripcion || precio == null) return;
-    out.push({ fila: i + 1, hoja, codigo, descripcion, unidad: String(r[COL_UNIDAD] ?? "").trim(), precioLista: precio });
+    out.push({ fila: i + 1, hoja, codigo, descripcion, unidad: String(r[COL_UNIDAD + d] ?? "").trim(), precioLista: precio });
   });
   return out;
 }
