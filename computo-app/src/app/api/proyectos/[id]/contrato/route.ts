@@ -9,6 +9,7 @@ import {
   calcularMontoIva,
 } from "@/lib/costoAgregado";
 import { requerirProyecto } from "@/lib/sesion";
+import { rutParaMostrar } from "@/lib/rut";
 
 // Precio Final sugerido para prellenar el monto del contrato — misma
 // fórmula que "Precio Final" en proyectos/[id]/page.tsx (Costo Directo
@@ -133,7 +134,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
         empresa: proyecto.empresa
           ? {
               nombre: proyecto.empresa.nombre,
-              rut: proyecto.empresa.rut,
+              rut: rutParaMostrar(proyecto.empresa.rut) ?? "",
               matricula: proyecto.empresa.matricula,
               direccion: proyecto.empresa.direccion,
               telefono: proyecto.empresa.telefono,
