@@ -3987,7 +3987,18 @@ export default function ProyectoPage() {
     setDescargandoPDF(modo);
     try {
       const res = await fetch(`/api/proyectos/${proyectoActivo.id}/pdf?modo=${modo}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { mensaje?: string; ref?: string } | null;
+        const motivo =
+          data?.mensaje ??
+          (res.status === 401
+            ? "Tu sesión venció. Volvé a ingresar."
+            : res.status === 404
+              ? "No encontramos el proyecto."
+              : `El servidor respondió con un error (${res.status}).`);
+        setErrorPDF(`${motivo}${data?.ref ? ` (código ${data.ref})` : ""}`);
+        return;
+      }
       const blob = await res.blob();
       const cabecera = res.headers.get("Content-Disposition") ?? "";
       const codificado = /filename\*=UTF-8''([^;]+)/.exec(cabecera)?.[1];
@@ -4008,7 +4019,7 @@ export default function ProyectoPage() {
       setMenuPDFAbierto(false);
     } catch (err) {
       console.error("[descargarPDF]", err);
-      setErrorPDF("No pudimos generar el PDF. Probá de nuevo en un momento; si sigue igual, escribinos por WhatsApp.");
+      setErrorPDF("No pudimos conectarnos con el servidor. Revisá tu conexión y probá de nuevo.");
     } finally {
       setDescargandoPDF(null);
     }

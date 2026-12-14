@@ -188,7 +188,19 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
     response.headers.set("Cache-Control", "no-store");
     return response;
   } catch (err) {
-    console.error("[GET /api/proyectos/[id]/pdf]", err);
-    return NextResponse.json({ error: "Error interno generando el PDF" }, { status: 500 });
+    // El motivo se traduce a un texto que la persona pueda entender (sin detalles internos) y
+    // se le da un código corto para ubicar el error en los logs.
+    const ref = Math.random().toString(36).slice(2, 8).toUpperCase();
+    console.error(`[GET /api/proyectos/[id]/pdf] ref=${ref}`, err);
+    const detalle = err instanceof Error ? `${err.name} ${err.message}` : String(err);
+    let mensaje = "No se pudo armar el PDF por un error del servidor.";
+    if (/image|base64|png|jpe?g|webp|svg/i.test(detalle)) {
+      mensaje = "El logo de la empresa tiene un formato que el PDF no puede leer. Subí uno en PNG o JPG desde Configuración.";
+    } else if (/font|ENOENT|DMSans/i.test(detalle)) {
+      mensaje = "No se pudo cargar la tipografía del PDF. Es un problema nuestro, no del proyecto.";
+    } else if (/timed? ?out|ECONN|too many connections|prisma|database/i.test(detalle)) {
+      mensaje = "No pudimos leer los datos del proyecto en este momento. Probá de nuevo en un minuto.";
+    }
+    return NextResponse.json({ error: "ERROR_PDF", mensaje, ref }, { status: 500 });
   }
 }
