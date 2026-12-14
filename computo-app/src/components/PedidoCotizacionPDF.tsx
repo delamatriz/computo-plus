@@ -1,5 +1,6 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { fechaUruguay } from "@/lib/fechaUruguay";
+import { rutParaMostrar } from "@/lib/rut";
 
 // Pedido de cotización a un proveedor, armado desde una selección del
 // Cómputo Global de Materiales. Documento para el proveedor externo: lleva
@@ -116,7 +117,7 @@ export function PedidoCotizacionPDF({
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.empresaNombre}>{empresa.nombre}</Text>
-            {empresa.rut && <Text style={styles.empresaDato}>RUT {empresa.rut}</Text>}
+            {rutParaMostrar(empresa.rut) && <Text style={styles.empresaDato}>RUT {rutParaMostrar(empresa.rut)}</Text>}
             {contacto !== "" && <Text style={styles.empresaDato}>{contacto}</Text>}
             {empresa.direccion && <Text style={styles.empresaDato}>{empresa.direccion}</Text>}
           </View>

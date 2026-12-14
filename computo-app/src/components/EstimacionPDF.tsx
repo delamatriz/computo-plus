@@ -1,4 +1,5 @@
 import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
+import { rutParaMostrar } from "@/lib/rut";
 
 // PDF de la estimación de Cálculo Rápido (POST /api/calcular-rapido/pdf).
 // La estimación no se guarda en la base: la pantalla manda sus números y la
@@ -134,7 +135,7 @@ export function EstimacionPDF(props: EstimacionPDFProps) {
             {empresa?.logo ? <Image style={styles.logo} src={empresa.logo} /> : null}
             <View>
               <Text style={styles.empresaNombre}>{empresa?.nombre || "CÓMPUTO+"}</Text>
-              {empresa?.rut ? <Text style={styles.empresaDato}>RUT: {empresa.rut}</Text> : null}
+              {rutParaMostrar(empresa?.rut) ? <Text style={styles.empresaDato}>RUT: {rutParaMostrar(empresa?.rut)}</Text> : null}
               {contacto ? <Text style={styles.empresaDato}>{contacto}</Text> : null}
             </View>
           </View>

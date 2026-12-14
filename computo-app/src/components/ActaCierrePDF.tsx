@@ -1,5 +1,6 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { fechaUruguay } from "@/lib/fechaUruguay";
+import { rutParaMostrar } from "@/lib/rut";
 
 /* ─── Tipos ───────────────────────────────────────────────── */
 export interface ObservacionRubroPDF {
@@ -274,7 +275,7 @@ export function ActaCierrePDF({
 
   const datosEmpresa = empresa
     ? [
-        empresa.rut ? `RUT ${empresa.rut}` : null,
+        rutParaMostrar(empresa.rut) ? `RUT ${rutParaMostrar(empresa.rut)}` : null,
         empresa.matricula ? `Matrícula ${empresa.matricula}` : null,
         empresa.direccion,
         empresa.telefono,

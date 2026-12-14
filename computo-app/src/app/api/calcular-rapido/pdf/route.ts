@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import React from "react";
+import { rutParaMostrar } from "@/lib/rut";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { db } from "@/lib/db";
 import { requerirSesion } from "@/lib/sesion";
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
     const rango = body.rango && typeof body.rango === "object" ? (body.rango as Record<string, unknown>) : null;
 
     const props: EstimacionPDFProps = {
-      empresa: empresa ? { nombre: empresa.nombre, rut: empresa.rut, direccion: empresa.direccion, telefono: empresa.telefono, email: empresa.email, web: empresa.web, logo: empresa.logo } : null,
+      empresa: empresa ? { nombre: empresa.nombre, rut: rutParaMostrar(empresa.rut), direccion: empresa.direccion, telefono: empresa.telefono, email: empresa.email, web: empresa.web, logo: empresa.logo } : null,
       facturaConIva: iva_.facturaConIva,
       descuentaIvaCompras: iva_.descuentaIvaCompras,
       tipoObra: texto(body.tipoObra) || "—",

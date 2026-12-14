@@ -3484,6 +3484,8 @@ export default function ProyectoPage() {
   // ─── Estado ────────────────────────────────────────────────
   const [proyecto, setProyecto] = useState<ProyectoData | null>(null);
   const [menuPDFAbierto, setMenuPDFAbierto] = useState(false);
+  const [descargandoPDF, setDescargandoPDF] = useState<string | null>(null);
+  const [errorPDF, setErrorPDF] = useState<string | null>(null);
   const [mostrarConfirmEliminar, setMostrarConfirmEliminar] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [mostrarConfirmEntregar, setMostrarConfirmEntregar] = useState(false);
@@ -3976,6 +3978,41 @@ export default function ProyectoPage() {
   );
 
   const proyectoActivo = proyecto ?? PROYECTO;
+
+  // Descarga del presupuesto en PDF. Antes era un link a una pestaña nueva: en el celular
+  // (y con bloqueador de ventanas) quedaba en blanco y, si el servidor fallaba, se veía un
+  // JSON suelto. Ahora se pide el archivo acá, se descarga directo y un fallo se avisa.
+  async function descargarPDF(modo: "cerrado" | "abierto" | "interno") {
+    setErrorPDF(null);
+    setDescargandoPDF(modo);
+    try {
+      const res = await fetch(`/api/proyectos/${proyectoActivo.id}/pdf?modo=${modo}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const cabecera = res.headers.get("Content-Disposition") ?? "";
+      const codificado = /filename\*=UTF-8''([^;]+)/.exec(cabecera)?.[1];
+      let nombre = "Presupuesto.pdf";
+      try {
+        if (codificado) nombre = decodeURIComponent(codificado);
+      } catch {
+        /* nombre por defecto */
+      }
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = nombre;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setMenuPDFAbierto(false);
+    } catch (err) {
+      console.error("[descargarPDF]", err);
+      setErrorPDF("No pudimos generar el PDF. Probá de nuevo en un momento; si sigue igual, escribinos por WhatsApp.");
+    } finally {
+      setDescargandoPDF(null);
+    }
+  }
   const moneda = proyectoActivo.moneda;
   const estado = ESTADOS[proyectoActivo.estado] ?? ESTADOS.ANTEPROYECTO;
   const esAnteproyecto = proyectoActivo.estado === "ANTEPROYECTO";
@@ -6166,36 +6203,38 @@ export default function ProyectoPage() {
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setMenuPDFAbierto(false)} />
                     <div className="absolute right-0 top-full mt-1.5 z-50 w-64 bg-white rounded-[10px] border border-slate-200 shadow-lg overflow-hidden">
-                      <a
-                        href={`/api/proyectos/${proyectoActivo.id}/pdf?modo=cerrado`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setMenuPDFAbierto(false)}
-                        className="block px-4 py-2.5 hover:bg-slate-50 transition-colors border-b border-slate-100"
+                      <button
+                        type="button"
+                        disabled={descargandoPDF !== null}
+                        onClick={() => descargarPDF("cerrado")}
+                        className="block w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors disabled:opacity-60 border-b border-slate-100"
                       >
-                        <p className="text-sm font-semibold text-[#1E293B]">PDF para cliente</p>
+                        <p className="text-sm font-semibold text-[#1E293B]">{descargandoPDF === "cerrado" ? "Generando…" : "PDF para cliente"}</p>
                         <p className="text-xs text-slate-400 mt-0.5">Capítulos agregados, sin desglose de rubros</p>
-                      </a>
-                      <a
-                        href={`/api/proyectos/${proyectoActivo.id}/pdf?modo=abierto`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setMenuPDFAbierto(false)}
-                        className="block px-4 py-2.5 hover:bg-slate-50 transition-colors border-b border-slate-100"
+                      </button>
+                      <button
+                        type="button"
+                        disabled={descargandoPDF !== null}
+                        onClick={() => descargarPDF("abierto")}
+                        className="block w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors disabled:opacity-60 border-b border-slate-100"
                       >
-                        <p className="text-sm font-semibold text-[#1E293B]">PDF detallado</p>
+                        <p className="text-sm font-semibold text-[#1E293B]">{descargandoPDF === "abierto" ? "Generando…" : "PDF detallado"}</p>
                         <p className="text-xs text-slate-400 mt-0.5">Obra grande / obra pública — rubro por rubro</p>
-                      </a>
-                      <a
-                        href={`/api/proyectos/${proyectoActivo.id}/pdf?modo=interno`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setMenuPDFAbierto(false)}
-                        className="block px-4 py-2.5 hover:bg-slate-50 transition-colors"
+                      </button>
+                      <button
+                        type="button"
+                        disabled={descargandoPDF !== null}
+                        onClick={() => descargarPDF("interno")}
+                        className="block w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors disabled:opacity-60"
                       >
-                        <p className="text-sm font-semibold text-[#1E293B]">PDF de trabajo</p>
+                        <p className="text-sm font-semibold text-[#1E293B]">{descargandoPDF === "interno" ? "Generando…" : "PDF de trabajo"}</p>
                         <p className="text-xs text-slate-400 mt-0.5">Uso interno, sin Memoria Descriptiva</p>
-                      </a>
+                      </button>
+                      {errorPDF && (
+                        <p role="alert" className="px-4 py-2.5 text-xs text-red-600 bg-red-50 border-t border-red-100">
+                          {errorPDF}
+                        </p>
+                      )}
                     </div>
                   </>
                 )}

@@ -6,6 +6,7 @@ import { fmtUR, montoEnUR } from "@/lib/monedaUR";
 import { CAJA_PROFESIONALES_ETIQUETA, CAJA_PROFESIONALES_PCT, montoCajaProfesionales, normalizarTipoCaja } from "@/lib/cajaProfesionales";
 import { fechaUruguay } from "@/lib/fechaUruguay";
 import { calcularMontoIva } from "@/lib/costoAgregado";
+import { rutParaMostrar } from "@/lib/rut";
 
 // DM Sans — tipografía de marca de CÓMPUTO+ (ver CLAUDE.md), registrada acá
 // en vez de depender de las fuentes estándar de PDFKit (Helvetica), que no
@@ -846,9 +847,9 @@ function Portada({ proyecto }: { proyecto: ProyectoConCapitulos }) {
           <Text style={{ fontSize: 16, fontFamily: "DM Sans", fontWeight: 700, color: "#1A3A5C", textAlign: "center" }}>
             {empresa.nombre}
           </Text>
-          {empresa.rut ? (
+          {rutParaMostrar(empresa.rut) ? (
             <Text style={{ fontSize: 10, color: "#64748B", textAlign: "center", marginTop: 4 }}>
-              RUT: {empresa.rut}
+              RUT: {rutParaMostrar(empresa.rut)}
             </Text>
           ) : null}
           {datosContacto ? (
