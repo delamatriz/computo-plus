@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { CUPO_CALCULOS_RAPIDOS, CUPO_PROYECTOS_ASISTIDOS, DIAS_PRUEBA, INGRESO_VIGENCIA_MIN } from "@/lib/config-prueba";
-import { enviarAvisoNuevaEmpresa } from "@/lib/mail";
+import { enviarAvisoNuevaEmpresa, enviarBienvenida } from "@/lib/mail";
 import { COOKIE_BIENVENIDA, generarSlugEmpresa, generarToken, hashear, sanitizarOrigen, sumarMinutos } from "@/lib/registro";
 import { MENSAJE_RUT_INVALIDO, normalizarRut, rutValido } from "@/lib/rut";
 
@@ -129,6 +129,10 @@ export async function POST(req: NextRequest) {
       registradaEn: ahora,
       vencePrueba: new Date(ahora.getTime() + DIAS_PRUEBA * 24 * 60 * 60_000),
     }).catch((err) => console.error("[POST /api/registro/completar] no se pudo enviar el aviso de empresa nueva", err));
+
+    void enviarBienvenida({ para: pendiente.email, nombre }).catch((err) =>
+      console.error("[POST /api/registro/completar] no se pudo enviar la bienvenida", err)
+    );
 
     const res = NextResponse.json({ tokenIngreso }, { status: 201 });
     res.cookies.delete(COOKIE_BIENVENIDA);

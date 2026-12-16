@@ -7,7 +7,7 @@
 //   - en producción, tira error — un registro sin mail no se puede verificar,
 //     mejor fallar a la vista que dejar al usuario esperando un código.
 
-import { CODIGO_VIGENCIA_MIN, DIAS_PRUEBA, MAIL_AVISO_REGISTROS, MAILS_AVISO_SUSCRIPCIONES, MAIL_CONTACTO, MAIL_REMITENTE } from "@/lib/config-prueba";
+import { CODIGO_VIGENCIA_MIN, CUPO_CALCULOS_RAPIDOS, CUPO_PROYECTOS_ASISTIDOS, DIAS_PRUEBA, MAIL_AVISO_REGISTROS, MAILS_AVISO_SUSCRIPCIONES, MAIL_CONTACTO, MAIL_REMITENTE } from "@/lib/config-prueba";
 import { mpUrlBase } from "@/lib/config-mercadopago";
 
 interface Mail {
@@ -253,6 +253,26 @@ export async function enviarAvisoVencimientoPrueba(datos: {
     boton: { texto: "Ver planes", href: `${mpUrlBase()}/planes` },
     contacto: MAIL_CONTACTO,
     etiqueta: datos.tipo,
+  });
+}
+
+/** Bienvenida automática al crear una cuenta (registro con mail o con Google). */
+export async function enviarBienvenida(datos: { para: string; nombre: string }): Promise<void> {
+  const primerNombre = datos.nombre.trim().split(/\s+/)[0] || "";
+  await enviarAvisoEmpresa({
+    para: [datos.para],
+    empresa: datos.nombre,
+    asunto: "Te damos la bienvenida a CÓMPUTO+",
+    titulo: "Te damos la bienvenida a CÓMPUTO+",
+    saludo: primerNombre ? `Hola, ${primerNombre}:` : "Hola:",
+    parrafos: [
+      `Tu cuenta ya está lista. Tenés ${DIAS_PRUEBA} días de prueba gratis para armar presupuestos de obra: ${CUPO_CALCULOS_RAPIDOS} Cálculos Rápidos y ${CUPO_PROYECTOS_ASISTIDOS} proyecto con presupuesto completo.`,
+      "Estamos atentos a cualquier consulta o inconveniente que tengas mientras lo probás. Si algo no te funciona o no sabés cómo hacerlo, respondé este mail y te ayudamos.",
+      "Y contanos qué te parece: lo vamos mejorando con la opinión de quienes lo usan.",
+    ],
+    boton: { texto: "Entrar a CÓMPUTO+", href: mpUrlBase() },
+    ancho: 640,
+    etiqueta: "bienvenida",
   });
 }
 

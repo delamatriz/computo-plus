@@ -12,7 +12,7 @@
 import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { CUPO_CALCULOS_RAPIDOS, CUPO_PROYECTOS_ASISTIDOS, DIAS_PRUEBA } from "@/lib/config-prueba";
-import { enviarAvisoNuevaEmpresa } from "@/lib/mail";
+import { enviarAvisoNuevaEmpresa, enviarBienvenida } from "@/lib/mail";
 import { generarSlugEmpresa, normalizarEmail } from "@/lib/registro";
 
 /** passwordHash de quien se registró con Google: no es un hash bcrypt válido. */
@@ -77,6 +77,10 @@ export async function usuarioDeGoogle(perfil: { email?: unknown; name?: unknown;
       registradaEn: ahora,
       vencePrueba,
     }).catch((err) => console.error("[google] no se pudo enviar el aviso de empresa nueva", err));
+
+    void enviarBienvenida({ para: email, nombre }).catch((err) =>
+      console.error("[google] no se pudo enviar la bienvenida", err)
+    );
 
     return user;
   } catch (err) {
