@@ -21,6 +21,9 @@ interface EmpresaAdmin {
   estado: EstadoEmpresa;
   fechaVencimientoPrueba: string | null;
   origen: string | null;
+  /** Cálculos rápidos usados y cupo de la prueba (solo vienen en el listado). */
+  usoCalculosRapidos?: number;
+  cupoCalculosRapidos?: number;
   _count: { users: number; proyectos: number };
 }
 
@@ -378,6 +381,13 @@ export function PanelAdmin() {
                     <div className="flex items-center gap-3 flex-shrink-0 text-xs text-slate-500">
                       <span className="tabular-nums">{emp._count.users} usuario{emp._count.users !== 1 ? "s" : ""}</span>
                       <span className="tabular-nums">{emp._count.proyectos} proyecto{emp._count.proyectos !== 1 ? "s" : ""}</span>
+                      {emp.usoCalculosRapidos !== undefined && (
+                        <span className="tabular-nums" title="Cálculos rápidos usados">
+                          {emp.estado === "ACTIVA" || emp.cupoCalculosRapidos === undefined
+                            ? `${emp.usoCalculosRapidos} cálculo${emp.usoCalculosRapidos !== 1 ? "s" : ""} rápido${emp.usoCalculosRapidos !== 1 ? "s" : ""}`
+                            : `${emp.usoCalculosRapidos} de ${emp.cupoCalculosRapidos} cálculos rápidos`}
+                        </span>
+                      )}
                       <span className="px-2 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] font-semibold">
                         {ETIQUETA_PLAN[emp.plan as Plan] ?? emp.plan}
                       </span>
