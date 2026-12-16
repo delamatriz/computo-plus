@@ -293,7 +293,7 @@ export function PanelAdmin() {
   }
 
   return (
-    <div className="min-h-full bg-[#F0F4F8]">
+    <div className="relative min-h-full bg-[#F0F4F8]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex items-center gap-2.5 mb-1">
           <ShieldCheck className="w-6 h-6 text-[#2563EB]" />
