@@ -182,6 +182,8 @@ async function enviarAvisoEmpresa(datos: {
   parrafos: string[];
   /** Botón principal; sin botón, el mail termina en el texto. */
   boton?: { texto: string; href: string };
+  /** Ancho máximo de la tarjeta en px (por defecto 520). */
+  ancho?: number;
   /** Enlace de apoyo debajo del botón (ej. el mail de contacto); no es la acción principal. */
   contacto?: string;
   etiqueta: string;
@@ -195,7 +197,7 @@ async function enviarAvisoEmpresa(datos: {
 <html lang="es"><body style="margin:0;background:#F8FAFC;font-family:'DM Sans',Arial,sans-serif;color:#1E293B">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #E2E8F0;border-radius:12px;padding:32px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${datos.ancho ?? 520}px;background:#ffffff;border:1px solid #E2E8F0;border-radius:12px;padding:32px">
         <tr><td style="font-size:22px;font-weight:700;color:#1A3A5C">CÓMPUTO<span style="color:#2563EB">+</span></td></tr>
         <tr><td style="padding-top:20px;font-size:18px;font-weight:700;color:#1A3A5C">${escaparHtml(titulo)}</td></tr>
         <tr><td style="padding-top:12px;font-size:15px;line-height:1.6">${escaparHtml(saludo)}</td></tr>
@@ -268,6 +270,7 @@ export async function enviarAvisoPlataforma(datos: {
     titulo: datos.asunto,
     parrafos,
     contacto: MAIL_CONTACTO,
+    ancho: 640,
     etiqueta: "aviso-plataforma",
   });
 }
