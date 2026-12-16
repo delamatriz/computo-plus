@@ -149,7 +149,7 @@ export function SeccionAvisos() {
           <div>
             <label className={LABEL} htmlFor="aviso-mensaje">Mensaje</label>
             <textarea id="aviso-mensaje" className={cn(INPUT, "min-h-[140px] resize-y")} maxLength={3000} value={mensaje} onChange={(e) => { setMensaje(e.target.value); setConfirmando(false); }} placeholder={"Detectamos un error que afectó al Cálculo Rápido y ya quedó resuelto.\n\nSi lo intentaste y falló, no se te descontó ningún cálculo."} />
-            <p className="text-xs text-slate-400 mt-1">Cada mail empieza con «Hola, equipo de [empresa]:» y termina con la firma del equipo. Separá los párrafos con una línea en blanco.</p>
+            <p className="text-xs text-slate-400 mt-1">Cada mail empieza con «Hola:» y termina con la firma del equipo. Separá los párrafos con una línea en blanco.</p>
           </div>
 
           <div>

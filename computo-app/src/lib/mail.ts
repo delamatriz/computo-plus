@@ -184,12 +184,14 @@ async function enviarAvisoEmpresa(datos: {
   boton?: { texto: string; href: string };
   /** Ancho máximo de la tarjeta en px (por defecto 520). */
   ancho?: number;
+  /** Saludo; por defecto «Hola, equipo de [empresa]:». */
+  saludo?: string;
   /** Enlace de apoyo debajo del botón (ej. el mail de contacto); no es la acción principal. */
   contacto?: string;
   etiqueta: string;
 }): Promise<void> {
   const { asunto, parrafos, titulo, boton, contacto } = datos;
-  const saludo = `Hola, equipo de ${datos.empresa}:`;
+  const saludo = datos.saludo ?? `Hola, equipo de ${datos.empresa}:`;
   const firma = "El equipo de CÓMPUTO+";
 
   const texto = [saludo, "", ...parrafos.flatMap((p) => [p, ""]), firma].join("\n");
@@ -271,6 +273,7 @@ export async function enviarAvisoPlataforma(datos: {
     parrafos,
     contacto: MAIL_CONTACTO,
     ancho: 640,
+    saludo: "Hola:",
     etiqueta: "aviso-plataforma",
   });
 }
