@@ -27,7 +27,7 @@ export async function enviarMail({ para, asunto, html, texto }: Mail): Promise<v
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: MAIL_REMITENTE, to: [para], subject: asunto, html, text: texto }),
+    body: JSON.stringify({ from: MAIL_REMITENTE, reply_to: MAIL_CONTACTO, to: [para], subject: asunto, html, text: texto }),
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
