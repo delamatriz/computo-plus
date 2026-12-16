@@ -26,7 +26,8 @@ export type CodigoNoDisponible =
   | "ANTHROPIC_KEY_PRUEBA_NO_CONFIGURADA"
   | "LIMITE_WORKSPACE_ALCANZADO"
   | "LIMITE_ORG_ALCANZADO"
-  | "PROBLEMA_DE_FACTURACION";
+  | "PROBLEMA_DE_FACTURACION"
+  | "CLAVE_RECHAZADA";
 
 export class ErrorFuncionNoDisponible extends Error {
   constructor(
@@ -144,6 +145,11 @@ export function clasificarErrorAnthropic(err: unknown) {
   // Problema de pago de la cuenta de Anthropic.
   if (err.status === 402) {
     return { evento: "BILLING_ERROR", codigo: "PROBLEMA_DE_FACTURACION" as const, detalle: detalle(`Problema de facturación en Anthropic: ${mensaje || err.message}`) };
+  }
+  // Clave inválida/revocada (401), sin permiso (403) o modelo no disponible
+  // para esa clave (404): no se arregla reintentando, hay que revisar la clave.
+  if (err.status === 401 || err.status === 403 || err.status === 404) {
+    return { evento: "CLAVE_RECHAZADA", codigo: "CLAVE_RECHAZADA" as const, detalle: detalle(`Anthropic rechazó la clave o el modelo (HTTP ${err.status}): ${mensaje || err.message}`) };
   }
   return null;
 }
