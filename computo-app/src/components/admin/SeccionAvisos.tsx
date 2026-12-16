@@ -166,7 +166,7 @@ export function SeccionAvisos() {
                 </button>
               ))}
             </div>
-            <ul className="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-lg">
+            <ul className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
               {destinatarios.map((d) => {
                 const sinMail = d.emails.length === 0;
                 return (
