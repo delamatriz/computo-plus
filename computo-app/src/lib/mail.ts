@@ -180,7 +180,8 @@ async function enviarAvisoEmpresa(datos: {
   asunto: string;
   titulo: string;
   parrafos: string[];
-  boton: { texto: string; href: string };
+  /** Botón principal; sin botón, el mail termina en el texto. */
+  boton?: { texto: string; href: string };
   /** Enlace de apoyo debajo del botón (ej. el mail de contacto); no es la acción principal. */
   contacto?: string;
   etiqueta: string;
@@ -201,7 +202,11 @@ async function enviarAvisoEmpresa(datos: {
         ${parrafos
           .map((p) => `<tr><td style="padding-top:12px;font-size:15px;line-height:1.6">${escaparHtml(p)}</td></tr>`)
           .join("\n        ")}
-        <tr><td style="padding-top:20px"><a href="${boton.href}" style="display:inline-block;background:#2563EB;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:8px">${escaparHtml(boton.texto)}</a></td></tr>
+        ${
+          boton
+            ? `<tr><td style="padding-top:20px"><a href="${boton.href}" style="display:inline-block;background:#2563EB;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:8px">${escaparHtml(boton.texto)}</a></td></tr>`
+            : ""
+        }
         ${
           contacto
             ? `<tr><td style="padding-top:14px;font-size:13px;line-height:1.5;color:#64748B">¿Dudas? Escribinos a <a href="mailto:${contacto}" style="color:#2563EB">${escaparHtml(contacto)}</a></td></tr>`
@@ -262,7 +267,6 @@ export async function enviarAvisoPlataforma(datos: {
     asunto: datos.asunto,
     titulo: datos.asunto,
     parrafos,
-    boton: { texto: "Entrar a CÓMPUTO+", href: mpUrlBase() },
     contacto: MAIL_CONTACTO,
     etiqueta: "aviso-plataforma",
   });
