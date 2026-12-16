@@ -156,9 +156,11 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-/* ─── Comprime una imagen a máx. 800px y calidad JPEG 0.7 ──── */
-const FOTO_MAX_DIM = 800;
-const FOTO_CALIDAD_JPEG = 0.7;
+/* ─── Comprime una imagen a máx. 1600px y calidad JPEG 0.8 ─── */
+// 1600 px / 0.8: alcanza para que se lea el estado de la obra y deja cada foto en unos 300-600 KB
+// (una foto de celular sin tocar pesa 3-10 MB y la API rechaza las de más de 5 MB).
+const FOTO_MAX_DIM = 1600;
+const FOTO_CALIDAD_JPEG = 0.8;
 
 function comprimirImagen(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -404,11 +406,16 @@ export default function CalcularPage() {
     setErrorIA(null);
     setAvisoAcceso(null);
     try {
+      // Las fotos se achican antes de subirlas (el original de un celular puede pasar los 5 MB que
+      // acepta la API y tardar mucho en subir). Si el navegador no puede, se manda el original.
       const fotosBase64 = await Promise.all(
-        fotos.map(async (f) => ({
-          mediaType: f.file.type,
-          data: await fileToBase64(f.file),
-        }))
+        fotos.map(async (f) => {
+          try {
+            return { mediaType: "image/jpeg", data: await comprimirImagen(f.file) };
+          } catch {
+            return { mediaType: f.file.type, data: await fileToBase64(f.file) };
+          }
+        })
       );
       const res = await fetch("/api/calcular-rapido", {
         method: "POST",
@@ -421,12 +428,24 @@ export default function CalcularPage() {
         if (!esBloqueoDeCuenta(data)) setAvisoAcceso(data);
         return;
       }
-      if (!res.ok || !data || data.error) throw new Error(data?.error ?? "error");
+      if (!res.ok || !data || data.error) {
+        // El servidor explica la causa en `mensaje` (y un código `ref` para buscarla en los logs).
+        const motivo = typeof data?.mensaje === "string" ? data.mensaje : null;
+        const ref = typeof data?.ref === "string" ? ` (código ${data.ref})` : "";
+        setErrorIA(
+          motivo
+            ? `${motivo}${ref}`
+            : res.status === 413
+              ? "Las fotos pesan demasiado. Probá con menos fotos."
+              : "No pudimos calcular la estimación. Probá de nuevo."
+        );
+        return;
+      }
       setConfirmoEstimacionLibre(false);
       setResultadoIA(data);
       recargarCuenta();
     } catch {
-      setErrorIA("No pudimos calcular la estimación. Probá de nuevo.");
+      setErrorIA("No pudimos conectarnos con el servidor. Revisá tu conexión y probá de nuevo.");
     } finally {
       setCalculandoIA(false);
     }

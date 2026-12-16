@@ -16,6 +16,28 @@ import { detalleListaMTOP } from "@/lib/listaMTOP";
 
 
 
+// Causas del fallo que se le pueden explicar a la persona (sin detalles internos).
+class ErrorCalculo extends Error {
+  constructor(public causa: "INCOMPLETA", detalle: string) {
+    super(detalle);
+  }
+}
+
+function explicarFallo(err: unknown): string {
+  if (err instanceof ErrorCalculo) {
+    return "La estimación salió incompleta (el trabajo descripto es muy extenso). Probá de nuevo o dividilo en dos cálculos.";
+  }
+  const estado = (err as { status?: unknown })?.status;
+  const texto = err instanceof Error ? err.message : String(err);
+  if (/image|imagen|media_type/i.test(texto) && estado === 400) {
+    return "Una de las fotos no se pudo procesar. Probá sin fotos o con otra foto.";
+  }
+  if (estado === 429 || estado === 529 || (typeof estado === "number" && estado >= 500) || /overloaded|timeout|timed out|ECONN|fetch failed/i.test(texto)) {
+    return "El servicio de cálculo está con mucha demanda en este momento. Probá de nuevo en un minuto.";
+  }
+  return "No se pudo completar el cálculo. Probá de nuevo; si sigue igual, escribinos por WhatsApp.";
+}
+
 export async function POST(request: NextRequest) {
   const sesion = await requerirSesion();
   if (sesion instanceof NextResponse) return sesion;
@@ -172,7 +194,7 @@ Reglas:
       // con una tarea multi-dominio real: piscina + invernadero) se
       // quedaban cortos y cortaban el JSON a mitad de un capítulo,
       // rompiendo el parseo.
-      max_tokens: 4096,
+      max_tokens: 8192,
       // 0.15 — margen mínimo para el razonamiento libre que sí requiere
       // esta llamada (interpretar descripción de obra en texto natural),
       // muy por debajo del default de la API (1.0) que era la causa de
@@ -193,10 +215,18 @@ Reglas:
     const text =
       message.content[0].type === "text" ? message.content[0].text : "";
 
-    const match = text.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error("Respuesta inválida del modelo");
+    // Respuesta cortada por el tope de salida: el JSON queda a medias y no se puede leer.
+    if (message.stop_reason === "max_tokens") throw new ErrorCalculo("INCOMPLETA", "stop_reason=max_tokens");
 
-    const resultado = JSON.parse(match[0]);
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new ErrorCalculo("INCOMPLETA", "sin JSON en la respuesta");
+
+    let resultado;
+    try {
+      resultado = JSON.parse(match[0]);
+    } catch {
+      throw new ErrorCalculo("INCOMPLETA", "JSON inválido");
+    }
 
     // El monto de un capítulo "biblioteca" ya viene anclado a un precio real
     // (cantidad inferida × precioUY del subrubro), pero la apertura interna
@@ -326,12 +356,14 @@ Reglas:
 
     return NextResponse.json(resultado);
   } catch (err) {
-    console.error("[calcular-rapido]", err);
+    // Código corto para ubicar este error en los logs a partir de lo que ve la persona.
+    const ref = Math.random().toString(36).slice(2, 8).toUpperCase();
+    console.error(`[calcular-rapido] ref=${ref}`, err);
     await devolverConsumo(consumoId);
     const noDisponible = respuestaFuncionNoDisponible(err, sesion.email);
     if (noDisponible) return noDisponible;
     return NextResponse.json(
-      { error: "Error al calcular la estimación" },
+      { error: "ERROR_CALCULO", mensaje: explicarFallo(err), ref },
       { status: 500 }
     );
   }
