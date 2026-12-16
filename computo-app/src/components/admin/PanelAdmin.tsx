@@ -379,12 +379,12 @@ export function PanelAdmin() {
               {empresas?.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">Todavía no hay empresas.</li>}
               {empresas?.map((emp) => (
                 <li key={emp.id} className="px-5 py-3 space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <div className="min-w-[12rem] flex-1">
                       <p className="text-sm font-semibold text-[#1E293B] truncate">{emp.nombre}</p>
                       <p className="text-xs text-slate-400 font-mono truncate">{emp.slug ?? "sin slug"}</p>
                     </div>
-                    <div className="flex items-center gap-3 flex-shrink-0 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                       <span className="tabular-nums">{emp._count.users} usuario{emp._count.users !== 1 ? "s" : ""}</span>
                       <span className="tabular-nums">{emp._count.proyectos} proyecto{emp._count.proyectos !== 1 ? "s" : ""}</span>
                       {emp.usoCalculosRapidos !== undefined && (
