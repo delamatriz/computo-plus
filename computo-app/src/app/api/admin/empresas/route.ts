@@ -26,19 +26,21 @@ export async function GET() {
         fechaVencimientoPrueba: true,
         origen: true,
         cupoCalculosRapidos: true,
+        cupoProyectosIA: true,
         _count: { select: { users: true, proyectos: true } },
       },
     });
     // Cálculos rápidos realmente consumidos (los que fallan se devuelven y no cuentan).
     const usos = await db.consumoFuncionesAsistidas.groupBy({
-      by: ["empresaId"],
-      where: { tipo: "calculo_rapido" },
+      by: ["empresaId", "tipo"],
+      where: { tipo: { in: ["calculo_rapido", "proyecto_ia"] } },
       _count: { _all: true },
     });
-    const usoPorEmpresa = new Map(usos.map((u) => [u.empresaId, u._count._all]));
+    const usoDe = (empresaId: string, tipo: string) =>
+      usos.find((u) => u.empresaId === empresaId && u.tipo === tipo)?._count._all ?? 0;
     // Estado efectivo: una PRUEBA con la fecha pasada se muestra como VENCIDA
     // aunque nadie la haya usado todavía (el paso se persiste al primer pedido).
-    return NextResponse.json({ empresas: empresas.map((e) => ({ ...e, estado: estadoEfectivo(e), usoCalculosRapidos: usoPorEmpresa.get(e.id) ?? 0 })) });
+    return NextResponse.json({ empresas: empresas.map((e) => ({ ...e, estado: estadoEfectivo(e), usoCalculosRapidos: usoDe(e.id, "calculo_rapido"), usoProyectosIA: usoDe(e.id, "proyecto_ia") })) });
   } catch (err) {
     console.error("[GET /api/admin/empresas]", err);
     return NextResponse.json({ error: "Error interno" }, { status: 500 });

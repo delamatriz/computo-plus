@@ -24,6 +24,9 @@ interface EmpresaAdmin {
   /** Cálculos rápidos usados y cupo de la prueba (solo vienen en el listado). */
   usoCalculosRapidos?: number;
   cupoCalculosRapidos?: number;
+  /** Proyectos con presupuesto completo asistido, usados y cupo. */
+  usoProyectosIA?: number;
+  cupoProyectosIA?: number;
   _count: { users: number; proyectos: number };
 }
 
@@ -386,6 +389,13 @@ export function PanelAdmin() {
                           {emp.estado === "ACTIVA" || emp.cupoCalculosRapidos === undefined
                             ? `${emp.usoCalculosRapidos} cálculo${emp.usoCalculosRapidos !== 1 ? "s" : ""} rápido${emp.usoCalculosRapidos !== 1 ? "s" : ""}`
                             : `${emp.usoCalculosRapidos} de ${emp.cupoCalculosRapidos} cálculos rápidos`}
+                        </span>
+                      )}
+                      {emp.usoProyectosIA !== undefined && (
+                        <span className="tabular-nums" title="Proyectos con presupuesto completo asistido">
+                          {emp.estado === "ACTIVA" || emp.cupoProyectosIA === undefined
+                            ? `${emp.usoProyectosIA} presupuesto${emp.usoProyectosIA !== 1 ? "s" : ""} completo${emp.usoProyectosIA !== 1 ? "s" : ""}`
+                            : `${emp.usoProyectosIA} de ${emp.cupoProyectosIA} presupuesto completo`}
                         </span>
                       )}
                       <span className="px-2 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] font-semibold">
