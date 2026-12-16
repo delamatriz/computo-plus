@@ -247,6 +247,27 @@ export async function enviarAvisoVencimientoPrueba(datos: {
   });
 }
 
+/** Aviso libre del SUPERADMIN a una empresa (panel /admin → Enviar aviso). Mismo formato que los avisos de cuenta. */
+export async function enviarAvisoPlataforma(datos: {
+  para: string[];
+  empresa: string;
+  asunto: string;
+  /** Texto plano; los párrafos se separan con una línea en blanco. */
+  mensaje: string;
+}): Promise<void> {
+  const parrafos = datos.mensaje.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  await enviarAvisoEmpresa({
+    para: datos.para,
+    empresa: datos.empresa,
+    asunto: datos.asunto,
+    titulo: datos.asunto,
+    parrafos,
+    boton: { texto: "Entrar a CÓMPUTO+", href: mpUrlBase() },
+    contacto: MAIL_CONTACTO,
+    etiqueta: "aviso-plataforma",
+  });
+}
+
 /**
  * Mail cuando MercadoPago informa que la suscripción se canceló o se pausó (webhook, ver
  * lib/suscripciones.ts): la cuenta queda inactiva y se puede reactivar desde /planes.

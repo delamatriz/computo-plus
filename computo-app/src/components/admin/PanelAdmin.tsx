@@ -5,6 +5,7 @@ import { Activity, AlertTriangle, Building2, Loader2, Plus, ShieldCheck, Trash2,
 import { PLANES, ROLES_ASIGNABLES, type Plan } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { SeccionConsumoIA } from "@/components/admin/SeccionConsumoIA";
+import { SeccionAvisos } from "@/components/admin/SeccionAvisos";
 
 // Panel /admin (solo SUPERADMIN): alta de empresas y de usuarios, estado de
 // cada empresa (prueba / activa / desactivada) y eventos del sistema (topes de
@@ -61,6 +62,8 @@ const ETIQUETA_EVENTO: Record<string, string> = {
   MP_ERROR: "Error de MercadoPago",
   CONSUMO_IA_ATENCION: "Consumo IA — atención",
   CONSUMO_IA_ALERTA: "Consumo IA — alerta",
+  AVISO_ENVIADO: "Aviso enviado",
+  CLAVE_RECHAZADA: "Clave de Anthropic rechazada",
 };
 
 const fmtFecha = (iso: string) => new Date(iso).toLocaleDateString("es-UY", { day: "2-digit", month: "short", year: "numeric" });
@@ -524,6 +527,8 @@ export function PanelAdmin() {
 
         {/* ── Consumo IA ── */}
         <SeccionConsumoIA />
+
+        <SeccionAvisos />
 
         {/* ── Eventos del sistema ── */}
         <section className="mt-6 bg-white rounded-xl border border-slate-200 shadow-sm">
