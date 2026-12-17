@@ -38,9 +38,10 @@ export async function GET() {
         where: { tipo: TIPO_EVENTO },
         orderBy: { createdAt: "desc" },
         take: 30,
-        select: { id: true, funcion: true, detalle: true, createdAt: true },
+        select: { id: true, funcion: true, empresaId: true, createdAt: true },
       }),
     ]);
+    const empresaPorId = new Map(empresas.map((e) => [e.id, e]));
     const uso = new Map(usos.map((u) => [u.empresaId, u._count._all]));
     return NextResponse.json({
       destinatarios: empresas.map((e) => ({
@@ -50,7 +51,18 @@ export async function GET() {
         usoCalculosRapidos: uso.get(e.id) ?? 0,
         emails: e.users.map((u) => u.email),
       })),
-      historial: previos,
+      // Mails completos: se leen de los administradores actuales de la empresa (el detalle guardado
+      // en EventoAdmin los lleva enmascarados).
+      historial: previos.map((h) => {
+        const emp = h.empresaId ? empresaPorId.get(h.empresaId) : undefined;
+        return {
+          id: h.id,
+          funcion: h.funcion,
+          createdAt: h.createdAt,
+          empresa: emp?.nombre ?? null,
+          emails: emp?.users.map((u) => u.email) ?? [],
+        };
+      }),
     });
   } catch (err) {
     console.error("[GET /api/admin/avisos]", err);

@@ -14,8 +14,9 @@ interface Destinatario {
 interface Envio {
   id: string;
   funcion: string | null;
-  detalle: string | null;
   createdAt: string;
+  empresa: string | null;
+  emails: string[];
 }
 type Grupo = "todas" | "prueba" | "activas" | "sin_calculos" | "ninguna";
 
@@ -219,9 +220,10 @@ export function SeccionAvisos() {
             <div>
               <p className={LABEL}>Últimos envíos</p>
               <ul className="text-xs text-slate-500 space-y-1">
-                {historial.slice(0, 8).map((h) => (
-                  <li key={h.id} className="truncate">
-                    <span className="tabular-nums text-slate-400">{fmtFecha(h.createdAt)}</span> · <span className="font-semibold text-[#1E293B]">{h.funcion}</span> · {h.detalle}
+                {historial.slice(0, 15).map((h) => (
+                  <li key={h.id} className="break-words">
+                    <span className="tabular-nums text-slate-400">{fmtFecha(h.createdAt)}</span> · <span className="font-semibold text-[#1E293B]">{h.funcion}</span> · {h.empresa ?? "empresa eliminada"}
+                    {h.emails.length > 0 && <> · <span className="text-[#1E293B]">{h.emails.join(", ")}</span></>}
                   </li>
                 ))}
               </ul>
