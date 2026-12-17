@@ -17,6 +17,7 @@ interface Envio {
   createdAt: string;
   empresa: string | null;
   emails: string[];
+  mensaje: string | null;
 }
 type Grupo = "todas" | "prueba" | "activas" | "sin_calculos" | "ninguna";
 
@@ -222,8 +223,17 @@ export function SeccionAvisos() {
               <ul className="text-xs text-slate-500 space-y-1">
                 {historial.slice(0, 15).map((h) => (
                   <li key={h.id} className="break-words">
-                    <span className="tabular-nums text-slate-400">{fmtFecha(h.createdAt)}</span> · <span className="font-semibold text-[#1E293B]">{h.funcion}</span> · {h.empresa ?? "empresa eliminada"}
-                    {h.emails.length > 0 && <> · <span className="text-[#1E293B]">{h.emails.join(", ")}</span></>}
+                    <details className="group">
+                      <summary className="cursor-pointer list-none hover:text-[#2563EB]">
+                        <span className="tabular-nums text-slate-400">{fmtFecha(h.createdAt)}</span> · <span className="font-semibold text-[#1E293B]">{h.funcion}</span> · {h.empresa ?? "empresa eliminada"}
+                        {h.emails.length > 0 && <> · <span className="text-[#1E293B]">{h.emails.join(", ")}</span></>}
+                        <span className="ml-2 text-[#2563EB] group-open:hidden">ver mensaje</span>
+                        <span className="ml-2 text-[#2563EB] hidden group-open:inline">ocultar</span>
+                      </summary>
+                      <div className="mt-1.5 mb-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] leading-relaxed text-[#1E293B] whitespace-pre-wrap">
+                        {h.mensaje ?? "El texto de este envío no se guardó (se envió antes de que el panel guardara los mensajes)."}
+                      </div>
+                    </details>
                   </li>
                 ))}
               </ul>

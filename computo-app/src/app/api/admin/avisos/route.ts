@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requerirSuperadmin } from "@/lib/sesion";
 import { estadoEfectivo } from "@/lib/acceso";
-import { enviarAvisoPlataforma, enmascararEmail } from "@/lib/mail";
+import { enviarAvisoPlataforma } from "@/lib/mail";
 
 // Panel /admin — avisos por mail a las empresas. Solo SUPERADMIN.
 // El historial vive en EventoAdmin (tipo AVISO_ENVIADO, funcion = asunto): una empresa no
 // recibe dos veces el mismo asunto.
 
 const TIPO_EVENTO = "AVISO_ENVIADO";
+const PREFIJO_MENSAJE = "MENSAJE\n";
 const MAX_EMPRESAS = 200;
 const MAX_ASUNTO = 150;
 const MAX_MENSAJE = 3000;
@@ -38,7 +39,7 @@ export async function GET() {
         where: { tipo: TIPO_EVENTO },
         orderBy: { createdAt: "desc" },
         take: 30,
-        select: { id: true, funcion: true, empresaId: true, createdAt: true },
+        select: { id: true, funcion: true, empresaId: true, detalle: true, createdAt: true },
       }),
     ]);
     const uso = new Map(usos.map((u) => [u.empresaId, u._count._all]));
@@ -58,6 +59,8 @@ export async function GET() {
           id: h.id,
           funcion: h.funcion,
           createdAt: h.createdAt,
+          // Los envíos nuevos guardan el texto; los anteriores solo dejaron constancia del envío.
+          mensaje: h.detalle?.startsWith(PREFIJO_MENSAJE) ? h.detalle.slice(PREFIJO_MENSAJE.length) : null,
           empresa: emp?.nombre ?? null,
           emails: emp?.users.map((u) => u.email) ?? [],
         };
@@ -114,7 +117,7 @@ export async function POST(req: NextRequest) {
             tipo: TIPO_EVENTO,
             empresaId: emp.id,
             funcion: asunto,
-            detalle: `Aviso enviado a ${para.map(enmascararEmail).join(", ")} por ${acceso.email}.`,
+            detalle: `${PREFIJO_MENSAJE}${mensaje}`,
           },
         });
       } catch (err) {

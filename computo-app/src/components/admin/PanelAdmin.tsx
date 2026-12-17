@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, Building2, Loader2, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { PLANES, ROLES_ASIGNABLES, type Plan } from "@/lib/roles";
 import { cn } from "@/lib/utils";
+import { rutParaMostrar } from "@/lib/rut";
 import { SeccionConsumoIA } from "@/components/admin/SeccionConsumoIA";
 import { SeccionAvisos } from "@/components/admin/SeccionAvisos";
 
@@ -28,6 +29,13 @@ interface EmpresaAdmin {
   /** Proyectos con presupuesto completo asistido, usados y cupo. */
   usoProyectosIA?: number;
   cupoProyectosIA?: number;
+  matricula?: string | null;
+  direccion?: string | null;
+  telefono?: string | null;
+  email?: string | null;
+  web?: string | null;
+  regimenIva?: string | null;
+  users?: { nombre: string; email: string; rol: string; creadoEn: string; emailVerificado: boolean; viaGoogle: boolean }[];
   _count: { users: number; proyectos: number };
 }
 
@@ -65,6 +73,17 @@ const ETIQUETA_EVENTO: Record<string, string> = {
   AVISO_ENVIADO: "Aviso enviado",
   CLAVE_RECHAZADA: "Clave de Anthropic rechazada",
 };
+
+const ETIQUETA_IVA: Record<string, string> = { GENERAL: "General", LITERAL_E: "Literal E", MONOTRIBUTO: "Monotributo" };
+
+function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null | undefined }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{etiqueta}</dt>
+      <dd className="text-sm text-[#1E293B] break-words">{valor && valor.trim() ? valor : <span className="text-slate-300">—</span>}</dd>
+    </div>
+  );
+}
 
 const fmtFecha = (iso: string) => new Date(iso).toLocaleDateString("es-UY", { day: "2-digit", month: "short", year: "numeric" });
 const fmtFechaHora = (iso: string) =>
@@ -129,6 +148,7 @@ export function PanelAdmin() {
   const [empresas, setEmpresas] = useState<EmpresaAdmin[] | null>(null);
   const [usuarios, setUsuarios] = useState<UsuarioAdmin[] | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [abiertas, setAbiertas] = useState<Set<string>>(new Set());
   const [eventos, setEventos] = useState<{ eventos: EventoAdmin[]; porTipo: { tipo: string; total: number }[] } | null>(null);
   const [cambiandoEstadoId, setCambiandoEstadoId] = useState<string | null>(null);
   const [errorEstado, setErrorEstado] = useState<string | null>(null);
@@ -416,6 +436,21 @@ export function PanelAdmin() {
                       </span>
                     )}
                     {emp.origen && <span className="text-slate-400">· origen: {emp.origen}</span>}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAbiertas((prev) => {
+                          const nuevo = new Set(prev);
+                          if (nuevo.has(emp.id)) nuevo.delete(emp.id);
+                          else nuevo.add(emp.id);
+                          return nuevo;
+                        })
+                      }
+                      aria-expanded={abiertas.has(emp.id)}
+                      className="px-2 py-0.5 rounded-full border border-slate-200 font-semibold text-[#2563EB] hover:border-[#2563EB] transition-colors"
+                    >
+                      {abiertas.has(emp.id) ? "Ocultar datos" : "Ver datos"}
+                    </button>
                     <div className="ml-auto flex items-center gap-1.5">
                       <button
                         type="button"
@@ -442,6 +477,36 @@ export function PanelAdmin() {
                       </select>
                     </div>
                   </div>
+                  {abiertas.has(emp.id) && (
+                    <div className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 space-y-4">
+                      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                        <Dato etiqueta="Empresa" valor={emp.nombre} />
+                        <Dato etiqueta="RUT" valor={rutParaMostrar(emp.rut) ?? "sin completar"} />
+                        <Dato etiqueta="Alta" valor={fmtFecha(emp.createdAt)} />
+                        <Dato etiqueta="Origen" valor={emp.origen} />
+                        <Dato etiqueta="Teléfono" valor={emp.telefono} />
+                        <Dato etiqueta="Mail de la empresa" valor={emp.email} />
+                        <Dato etiqueta="Dirección" valor={emp.direccion} />
+                        <Dato etiqueta="Web" valor={emp.web} />
+                        <Dato etiqueta="Matrícula" valor={emp.matricula} />
+                        <Dato etiqueta="Régimen de IVA" valor={emp.regimenIva ? (ETIQUETA_IVA[emp.regimenIva] ?? emp.regimenIva) : null} />
+                      </dl>
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Usuarios</p>
+                        <ul className="space-y-2">
+                          {(emp.users ?? []).map((u) => (
+                            <li key={u.email} className="text-sm text-[#1E293B]">
+                              <span className="font-semibold">{u.nombre}</span> · {u.email}
+                              <span className="block text-xs text-slate-500">
+                                {ETIQUETA_ROL[u.rol] ?? u.rol} · alta {fmtFecha(u.creadoEn)} · entra con {u.viaGoogle ? "Google" : "mail y contraseña"} · mail {u.emailVerificado ? "verificado" : "sin verificar"}
+                              </span>
+                            </li>
+                          ))}
+                          {(emp.users ?? []).length === 0 && <li className="text-sm text-slate-400">Sin usuarios.</li>}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

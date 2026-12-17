@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requerirSuperadmin } from "@/lib/sesion";
 import { esPlan } from "@/lib/roles";
 import { estadoEfectivo } from "@/lib/acceso";
+import { entraConGoogle } from "@/lib/google";
 import { MENSAJE_RUT_INVALIDO, normalizarRut, rutValido } from "@/lib/rut";
 
 // Panel /admin — empresas (tenants). Solo SUPERADMIN (otro rol → 403).
@@ -27,6 +28,16 @@ export async function GET() {
         origen: true,
         cupoCalculosRapidos: true,
         cupoProyectosIA: true,
+        matricula: true,
+        direccion: true,
+        telefono: true,
+        email: true,
+        web: true,
+        regimenIva: true,
+        users: {
+          orderBy: { creadoEn: "asc" },
+          select: { nombre: true, email: true, rol: true, creadoEn: true, emailVerificado: true, passwordHash: true },
+        },
         _count: { select: { users: true, proyectos: true } },
       },
     });
@@ -40,7 +51,18 @@ export async function GET() {
       usos.find((u) => u.empresaId === empresaId && u.tipo === tipo)?._count._all ?? 0;
     // Estado efectivo: una PRUEBA con la fecha pasada se muestra como VENCIDA
     // aunque nadie la haya usado todavía (el paso se persiste al primer pedido).
-    return NextResponse.json({ empresas: empresas.map((e) => ({ ...e, estado: estadoEfectivo(e), usoCalculosRapidos: usoDe(e.id, "calculo_rapido"), usoProyectosIA: usoDe(e.id, "proyecto_ia") })) });
+    return NextResponse.json({ empresas: empresas.map((e) => ({
+      ...e,
+      // Nunca sale el hash: solo si la persona entra con Google o con contraseña.
+      users: e.users.map((u) => ({
+        nombre: u.nombre,
+        email: u.email,
+        rol: u.rol,
+        creadoEn: u.creadoEn,
+        emailVerificado: u.emailVerificado,
+        viaGoogle: entraConGoogle(u.passwordHash),
+      })),
+      estado: estadoEfectivo(e), usoCalculosRapidos: usoDe(e.id, "calculo_rapido"), usoProyectosIA: usoDe(e.id, "proyecto_ia") })) });
   } catch (err) {
     console.error("[GET /api/admin/empresas]", err);
     return NextResponse.json({ error: "Error interno" }, { status: 500 });
