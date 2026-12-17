@@ -41,7 +41,6 @@ export async function GET() {
         select: { id: true, funcion: true, empresaId: true, createdAt: true },
       }),
     ]);
-    const empresaPorId = new Map(empresas.map((e) => [e.id, e]));
     const uso = new Map(usos.map((u) => [u.empresaId, u._count._all]));
     return NextResponse.json({
       destinatarios: empresas.map((e) => ({
@@ -54,7 +53,7 @@ export async function GET() {
       // Mails completos: se leen de los administradores actuales de la empresa (el detalle guardado
       // en EventoAdmin los lleva enmascarados).
       historial: previos.map((h) => {
-        const emp = h.empresaId ? empresaPorId.get(h.empresaId) : undefined;
+        const emp = h.empresaId ? empresas.find((e) => e.id === h.empresaId) : undefined;
         return {
           id: h.id,
           funcion: h.funcion,
